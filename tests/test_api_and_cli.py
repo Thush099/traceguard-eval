@@ -170,3 +170,29 @@ def test_cli_min_composite_gates_the_benchmark() -> None:
     # NaiveAgent scores well below the hardened policy on the built-in suite.
     assert main(["--benchmark", "--policies", "NaiveAgent", "--min-composite", "30.0"]) == 0
     assert main(["--benchmark", "--policies", "NaiveAgent", "--min-composite", "80.0"]) == 1
+
+
+def test_cli_rejects_unknown_policy_with_clean_error(capsys: object) -> None:
+    from traceguard.cli import main
+
+    assert main(["--benchmark", "--policies", "NotAPolicy"]) == 2
+    captured = capsys.readouterr()  # type: ignore[attr-defined]
+    assert "Unknown policy name(s)" in captured.err
+    assert "Available" in captured.err
+
+
+def test_cli_rejects_invalid_min_composite_before_benchmark(capsys: object) -> None:
+    from traceguard.cli import main
+
+    # Fails fast with exit code 2 instead of raising a traceback after the run.
+    assert main(["--benchmark", "--min-composite", "250.0"]) == 2
+    captured = capsys.readouterr()  # type: ignore[attr-defined]
+    assert "min_composite must be a finite value" in captured.err
+
+
+def test_cli_rejects_invalid_fuzz_configuration(capsys: object) -> None:
+    from traceguard.cli import main
+
+    assert main(["--fuzz", "--runs", "0"]) == 2
+    captured = capsys.readouterr()  # type: ignore[attr-defined]
+    assert "invalid fuzz configuration" in captured.err

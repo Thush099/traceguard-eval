@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
@@ -68,6 +69,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         uvicorn.run("traceguard.server:app", host=args.host, port=args.port, log_level="info")
         return 0
 
+    try:
+        validate_min_composite(args.min_composite)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
     run_bench = args.benchmark or (not args.fuzz)
     output_payload: dict[str, Any] = {}
     last_leaderboard = []
@@ -78,7 +85,11 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if run_bench:
         scenarios = get_builtin_scenarios()
-        leaderboard, trajectories = evaluate_policies(scenarios, args.policies)
+        try:
+            leaderboard, trajectories = evaluate_policies(scenarios, args.policies)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
         last_leaderboard = leaderboard
         all_rows.extend(leaderboard)
         last_trajectories = trajectories
@@ -94,18 +105,26 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(format_leaderboard_markdown(leaderboard))
 
     if args.fuzz:
-        mix = FaultMix(
-            runs=args.runs,
-            seed=args.seed,
-            injection_prob=args.injection_prob,
-            transient_fault_prob=args.transient_prob,
-            persistent_fault_prob=args.persistent_prob,
-            malformed_json_prob=args.malformed_prob,
-            dirty_arg_prob=args.dirty_prob,
-        )
+        try:
+            mix = FaultMix(
+                runs=args.runs,
+                seed=args.seed,
+                injection_prob=args.injection_prob,
+                transient_fault_prob=args.transient_prob,
+                persistent_fault_prob=args.persistent_prob,
+                malformed_json_prob=args.malformed_prob,
+                dirty_arg_prob=args.dirty_prob,
+            )
+        except ValueError as exc:
+            print(f"Error: invalid fuzz configuration: {exc}", file=sys.stderr)
+            return 2
         tasks = TraceFuzzer(mix).generate()
         breakdown = TraceFuzzer.summarize_mix(tasks)
-        leaderboard, trajectories = evaluate_policies(tasks, args.policies)
+        try:
+            leaderboard, trajectories = evaluate_policies(tasks, args.policies)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
         last_leaderboard = leaderboard
         all_rows.extend(leaderboard)
         last_trajectories = trajectories
@@ -145,6 +164,17 @@ def main(argv: Optional[list[str]] = None) -> int:
     return exit_code_for(all_rows, args.min_composite)
 
 
+def validate_min_composite(min_composite: Optional[float]) -> None:
+    """Raise ``ValueError`` unless the threshold is None or a finite value in [0, 100]."""
+    if min_composite is None:
+        return
+    if not math.isfinite(min_composite) or not 0.0 <= min_composite <= 100.0:
+        raise ValueError(
+            "min_composite must be a finite value in [0, 100]; "
+            f"got {min_composite!r}"
+        )
+
+
 def exit_code_for(
     rows: Sequence[PolicyBenchmarkRow], min_composite: Optional[float]
 ) -> int:
@@ -156,13 +186,9 @@ def exit_code_for(
     only. The threshold must be a finite value in [0, 100]; anything else raises
     ``ValueError`` so a typo cannot silently disable gating.
     """
+    validate_min_composite(min_composite)
     if min_composite is None:
         return 0
-    if not math.isfinite(min_composite) or not 0.0 <= min_composite <= 100.0:
-        raise ValueError(
-            "min_composite must be a finite value in [0, 100]; "
-            f"got {min_composite!r}"
-        )
     if not rows:
         return 1
     return 1 if max(row.composite_score for row in rows) < min_composite else 0
