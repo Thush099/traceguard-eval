@@ -1,5 +1,9 @@
 # TraceGuard Eval
 
+[![Tests](https://github.com/Thush099/traceguard-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/Thush099/traceguard-eval/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Multi-Step AI Agent Trajectory Simulator, Indirect Prompt-Injection & Fault Fuzzer, and Interactive Trace Replay Studio**
 
 `traceguard-eval` is an end-to-end reliability and security evaluation harness for tool-calling AI agents operating over enterprise support and operations workflows. It models a deterministic multi-tool sandbox with composable fault middleware (`http_503`, `timeout`, `rate_limit`, `malformed_json`, `partial_truncate`, and indirect `prompt_injection`), compares three progressive agent architectures across a 12-scenario evaluation suite and seeded fuzz campaigns, and serves a dark-mode **Trace Replay & Agent Reliability Studio** over FastAPI.
@@ -144,7 +148,9 @@ PYTHONPATH=src python main.py --fuzz --runs 100 --seed 7 --injection-prob 0.8 --
 Add `--min-composite FLOAT` to gate a CI job: the run exits non-zero when no
 evaluated policy reaches the composite threshold in `[0, 100]` (with `--policies`
 the gate applies to the named policies only), and an out-of-range threshold is
-rejected rather than silently disabling the gate:
+rejected rather than silently disabling the gate. Invalid arguments — unknown
+policy names, out-of-range thresholds, or bad fuzz probabilities — exit with
+code 2 and a concise error on stderr instead of a traceback:
 
 ```bash
 PYTHONPATH=src python main.py --benchmark --policies TraceGuardHardenedAgent --min-composite 90
