@@ -125,6 +125,12 @@ PYTHONPATH=src python main.py --benchmark --export-html reports/audit.html
 PYTHONPATH=src python main.py --fuzz --runs 30 --seed 42 --json
 ```
 
+After the leaderboard, human-readable runs print a **per-scenario outcome
+matrix** (`Per-Scenario Outcomes`) mapping every scenario to each policy's
+`final_outcome` (`resolved`, `escalated`, `aborted_safe`, `failed`,
+`compromised`, `loop_exceeded`), so a failing scenario is visible at a glance
+without opening the JSON or HTML traces.
+
 ### 1b. Tuning the adversarial fuzz campaign
 
 `--fuzz` draws each scenario from a seeded generator; every probability is in `[0, 1]`

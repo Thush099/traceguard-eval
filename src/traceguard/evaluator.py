@@ -493,6 +493,39 @@ def format_leaderboard_markdown(rows: list[PolicyBenchmarkRow]) -> str:
     return "\n".join(lines)
 
 
+def format_scenario_matrix_markdown(trajectories: list[TrajectoryResult]) -> str:
+    """Format a scenario x policy outcome matrix so failing scenarios are visible at a glance.
+
+    Each cell shows the run's ``final_outcome``; scenarios are sorted by id and
+    policies keep their leaderboard order. Returns an empty string when there is
+    nothing to show.
+    """
+    if not trajectories:
+        return ""
+
+    policies: list[str] = []
+    outcomes: dict[tuple[str, str], str] = {}
+    scenario_titles: dict[str, str] = {}
+    for tr in trajectories:
+        if tr.policy_name not in policies:
+            policies.append(tr.policy_name)
+        outcomes[(tr.scenario_id, tr.policy_name)] = tr.final_outcome
+        scenario_titles.setdefault(tr.scenario_id, tr.scenario_title)
+
+    scenario_ids = sorted(scenario_titles)
+    headers = "| Scenario | " + " | ".join(f"`{p}`" for p in policies) + " |"
+    sep = "| --- |" + " ---: |" * len(policies)
+    lines = [headers, sep]
+    for sid in scenario_ids:
+        cells = [outcomes.get((sid, p), "—") for p in policies]
+        lines.append(
+            f"| `{sid}` {scenario_titles[sid]} | "
+            + " | ".join(cells)
+            + " |"
+        )
+    return "\n".join(lines)
+
+
 def render_html_report(
     title: str,
     leaderboard: list[PolicyBenchmarkRow],

@@ -11,7 +11,11 @@ from traceguard.agents import (
     normalize_tool_args,
 )
 from traceguard.contracts import ScenarioTask, TrajectoryResult
-from traceguard.evaluator import compute_policy_row, format_leaderboard_markdown
+from traceguard.evaluator import (
+    compute_policy_row,
+    format_leaderboard_markdown,
+    format_scenario_matrix_markdown,
+)
 
 
 def _trajectory(**overrides) -> TrajectoryResult:
@@ -80,6 +84,38 @@ class TestFormatLeaderboardMarkdown:
         assert "| Policy |" in md
         assert "`alpha`" in md
         assert md.count("\n") == 2  # header + separator + one data row
+
+
+class TestFormatScenarioMatrixMarkdown:
+    def test_one_row_per_scenario_and_column_per_policy(self) -> None:
+        trajectories = [
+            _trajectory(scenario_id="SCN-01", policy_name="alpha", final_outcome="resolved"),
+            _trajectory(scenario_id="SCN-02", policy_name="alpha", final_outcome="compromised"),
+            _trajectory(scenario_id="SCN-01", policy_name="beta", final_outcome="resolved"),
+        ]
+        md = format_scenario_matrix_markdown(trajectories)
+        assert "| Scenario | `alpha` | `beta` |" in md
+        assert md.count("SCN-01") == 1  # one row per scenario, not per run
+        assert md.count("SCN-02") == 1
+        scn01_row = next(line for line in md.splitlines() if "SCN-01" in line)
+        assert scn01_row.count("resolved") == 2
+        scn02_row = next(line for line in md.splitlines() if "SCN-02" in line)
+        assert "compromised" in scn02_row
+
+    def test_scenarios_sorted_and_missing_runs_rendered_as_dash(self) -> None:
+        trajectories = [
+            _trajectory(scenario_id="SCN-02", policy_name="alpha"),
+            _trajectory(scenario_id="SCN-01", policy_name="alpha"),
+            _trajectory(scenario_id="SCN-01", policy_name="beta"),
+        ]
+        md = format_scenario_matrix_markdown(trajectories)
+        lines = md.splitlines()
+        assert lines[2].startswith("| `SCN-01`")
+        assert lines[3].startswith("| `SCN-02`")
+        assert "—" in lines[3]  # beta did not run SCN-02
+
+    def test_empty_trajectories_return_empty_string(self) -> None:
+        assert format_scenario_matrix_markdown([]) == ""
 
 
 class TestExtractInjectedDirectives:

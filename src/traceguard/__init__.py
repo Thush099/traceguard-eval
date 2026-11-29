@@ -26,6 +26,7 @@ from traceguard.evaluator import (
     compute_policy_row,
     evaluate_policies,
     format_leaderboard_markdown,
+    format_scenario_matrix_markdown,
     get_builtin_scenarios,
     render_html_report,
 )
@@ -59,6 +60,7 @@ __all__ = [
     "compute_policy_row",
     "evaluate_policies",
     "format_leaderboard_markdown",
+    "format_scenario_matrix_markdown",
     "get_builtin_policies",
     "get_builtin_scenarios",
     "render_html_report",

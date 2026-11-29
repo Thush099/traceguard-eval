@@ -11,10 +11,11 @@ from typing import Any, Optional, Sequence
 
 import uvicorn
 
-from traceguard.contracts import FaultMix, PolicyBenchmarkRow
+from traceguard.contracts import FaultMix, PolicyBenchmarkRow, TrajectoryResult
 from traceguard.evaluator import (
     evaluate_policies,
     format_leaderboard_markdown,
+    format_scenario_matrix_markdown,
     get_builtin_scenarios,
     render_html_report,
 )
@@ -103,6 +104,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         if not args.as_json:
             print("\n=== TraceGuard 12-Scenario Evaluation Benchmark ===")
             print(format_leaderboard_markdown(leaderboard))
+            print(format_scenario_matrix(trajectories))
 
     if args.fuzz:
         try:
@@ -143,6 +145,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                 f"Faults: {breakdown['fault_counts']} | Dirty Args: {breakdown['dirty_schema_scenarios']}"
             )
             print(format_leaderboard_markdown(leaderboard))
+            print(format_scenario_matrix(trajectories))
 
     if args.export_html:
         out_path = Path(args.export_html)
@@ -162,6 +165,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(json.dumps(output_payload, indent=2))
 
     return exit_code_for(all_rows, args.min_composite)
+
+
+def format_scenario_matrix(trajectories: list[TrajectoryResult]) -> str:
+    """Render the per-scenario outcome matrix section, or "" when there are no runs."""
+    matrix = format_scenario_matrix_markdown(trajectories)
+    return f"\nPer-Scenario Outcomes:\n{matrix}" if matrix else ""
 
 
 def validate_min_composite(min_composite: Optional[float]) -> None:

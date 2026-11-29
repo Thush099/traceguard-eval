@@ -172,6 +172,15 @@ def test_cli_min_composite_gates_the_benchmark() -> None:
     assert main(["--benchmark", "--policies", "NaiveAgent", "--min-composite", "80.0"]) == 1
 
 
+def test_cli_prints_per_scenario_outcome_matrix(capsys: object) -> None:
+    from traceguard.cli import main
+
+    assert main(["--benchmark", "--policies", "NaiveAgent"]) == 0
+    captured = capsys.readouterr()  # type: ignore[attr-defined]
+    assert "Per-Scenario Outcomes:" in captured.out
+    assert "| Scenario | `NaiveAgent` |" in captured.out
+
+
 def test_cli_rejects_unknown_policy_with_clean_error(capsys: object) -> None:
     from traceguard.cli import main
 
