@@ -24,5 +24,6 @@ htmlcov/
 reports/
 *.html
 !templates/*.html
+!**/static/*.html
 .DS_Store
 .env
