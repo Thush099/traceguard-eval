@@ -28,6 +28,14 @@ def test_studio_home_and_health_endpoints() -> None:
     assert body["scenario_count"] == 12
     assert set(body["policies"]) == {"NaiveAgent", "SchemaRetryAgent", "TraceGuardHardenedAgent"}
 
+    metrics_resp = client.get("/metrics")
+    assert metrics_resp.status_code == 200
+    metrics_body = metrics_resp.json()
+    assert metrics_body["service"] == "traceguard-eval"
+    assert metrics_body["version"] == "0.2.0"
+    assert metrics_body["scenario_count"] == 12
+    assert metrics_body["policy_count"] == 3
+
 
 def test_scenarios_catalog_endpoint() -> None:
     resp = client.get("/api/scenarios")

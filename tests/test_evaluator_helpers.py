@@ -156,7 +156,7 @@ class TestBuiltinPolicies:
     def test_registry_contains_named_policies(self) -> None:
         policies = get_builtin_policies()
         assert policies
-        for name, policy in policies.items():
+        for _name, policy in policies.items():
             assert policy.name
             assert policy.description
 

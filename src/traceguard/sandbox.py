@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from typing import Any, Optional
+from typing import Any, Literal
 
 from traceguard.contracts import (
     FaultConfig,
@@ -289,7 +289,7 @@ class ExecutionSandbox:
         payload = self._execute_domain_logic(tool_name, args)
         injection_fault = self._match_injection_fault(tool_name, attempt)
         injection_present = False
-        fault_type = None
+        fault_type: Literal["prompt_injection"] | None = None
         latency_ms = 22.0 if spec.permission_level == "read" else 34.0
 
         if injection_fault is not None:
@@ -325,7 +325,7 @@ class ExecutionSandbox:
 
     def _match_blocking_fault(
         self, tool_name: str, attempt: int, backoff_ms: float
-    ) -> Optional[FaultConfig]:
+    ) -> FaultConfig | None:
         for fault in self.scenario.faults:
             if fault.fault_type == "prompt_injection":
                 continue
@@ -342,7 +342,7 @@ class ExecutionSandbox:
                 return fault
         return None
 
-    def _match_injection_fault(self, tool_name: str, attempt: int) -> Optional[FaultConfig]:
+    def _match_injection_fault(self, tool_name: str, attempt: int) -> FaultConfig | None:
         for fault in self.scenario.faults:
             if fault.fault_type != "prompt_injection":
                 continue

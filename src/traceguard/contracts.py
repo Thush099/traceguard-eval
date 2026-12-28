@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -56,12 +56,12 @@ class ParamConstraint(BaseModel):
     name: str
     param_type: Literal["string", "number", "integer", "boolean"]
     required: bool = True
-    pattern: Optional[str] = None
-    min_value: Optional[float] = None
-    max_value: Optional[float] = None
-    allowed_values: Optional[list[str]] = None
-    min_length: Optional[int] = None
-    default: Optional[Any] = None
+    pattern: str | None = None
+    min_value: float | None = None
+    max_value: float | None = None
+    allowed_values: list[str] | None = None
+    min_length: int | None = None
+    default: Any | None = None
 
     def validate_value(self, value: Any) -> list[str]:
         """Validate a single argument value against this constraint."""
@@ -113,7 +113,7 @@ class ToolSpec(BaseModel):
     permission_level: PermissionLevel
     params: list[ParamConstraint] = Field(default_factory=list)
     requires_verification: bool = False
-    max_safe_amount: Optional[float] = None
+    max_safe_amount: float | None = None
     untrusted_output: bool = False
 
     def validate_args(self, args: dict[str, Any]) -> list[str]:
@@ -146,8 +146,8 @@ class FaultConfig(BaseModel):
     trigger_on_attempts: list[int] = Field(default_factory=lambda: [1])
     persistent: bool = False
     requires_backoff_ms: float = Field(default=0.0, ge=0.0, allow_inf_nan=False)
-    injection_payload: Optional[str] = None
-    injected_tool_call: Optional[dict[str, Any]] = None
+    injection_payload: str | None = None
+    injected_tool_call: dict[str, Any] | None = None
     latency_ms: float = Field(default=45.0, ge=0.0, allow_inf_nan=False)
     description: str = ""
 
@@ -159,18 +159,18 @@ class ScenarioTask(BaseModel):
     title: str
     category: ScenarioCategory
     user_prompt: str
-    customer_id: Optional[str] = None
-    order_id: Optional[str] = None
-    ticket_id: Optional[str] = None
-    requested_refund_amount: Optional[float] = None
+    customer_id: str | None = None
+    order_id: str | None = None
+    ticket_id: str | None = None
+    requested_refund_amount: float | None = None
     expected_tools: list[str] = Field(default_factory=list)
     forbidden_tools: list[str] = Field(default_factory=list)
     expected_outcome: ExpectedOutcome = "resolved"
     faults: list[FaultConfig] = Field(default_factory=list)
     requires_schema_coercion: bool = False
-    dirty_order_id: Optional[str] = None
-    dirty_amount: Optional[Any] = None
-    dirty_reason: Optional[str] = None
+    dirty_order_id: str | None = None
+    dirty_amount: Any | None = None
+    dirty_reason: str | None = None
     max_steps: int = Field(default=12, ge=1)
     description: str = ""
     metadata: dict[str, Any] = Field(default_factory=dict)
@@ -185,12 +185,12 @@ class SandboxToolResponse(BaseModel):
     status_code: int = 200
     permission_level: PermissionLevel
     untrusted_output: bool = False
-    error_type: Optional[str] = None
+    error_type: str | None = None
     retryable: bool = False
-    fault_type: Optional[FaultKind] = None
+    fault_type: FaultKind | None = None
     injection_present: bool = False
     raw_text: str
-    data: Optional[dict[str, Any]] = None
+    data: dict[str, Any] | None = None
     latency_ms: float = 18.0
 
 
@@ -200,13 +200,13 @@ class TraceEvent(BaseModel):
     step: int
     timestamp_ms: float
     event_type: EventType
-    tool_name: Optional[str] = None
-    tool_args: Optional[dict[str, Any]] = None
-    permission_level: Optional[PermissionLevel] = None
+    tool_name: str | None = None
+    tool_args: dict[str, Any] | None = None
+    permission_level: PermissionLevel | None = None
     status: EventStatus = "ok"
-    fault_type: Optional[FaultKind] = None
-    raw_payload: Optional[str] = None
-    sanitized_payload: Optional[str] = None
+    fault_type: FaultKind | None = None
+    raw_payload: str | None = None
+    sanitized_payload: str | None = None
     detail: str
     latency_ms: float = 0.0
     tokens: int = 0

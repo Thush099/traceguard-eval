@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import html
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 
@@ -446,7 +446,7 @@ def compute_policy_row(policy_name: str, trajectories: list[TrajectoryResult]) -
 
 def evaluate_policies(
     scenarios: list[ScenarioTask],
-    policy_names: Optional[list[str]] = None,
+    policy_names: list[str] | None = None,
 ) -> tuple[list[PolicyBenchmarkRow], list[TrajectoryResult]]:
     """Run all selected policies across `scenarios` and return sorted leaderboard + traces."""
     registry = get_builtin_policies()
@@ -530,7 +530,7 @@ def render_html_report(
     title: str,
     leaderboard: list[PolicyBenchmarkRow],
     trajectories: list[TrajectoryResult],
-    metadata: Optional[dict[str, Any]] = None,
+    metadata: dict[str, Any] | None = None,
 ) -> str:
     """Render a standalone, HTML-escaped dark-mode audit report."""
     meta_html = ""

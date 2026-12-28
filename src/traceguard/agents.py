@@ -5,13 +5,12 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Literal, Optional, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
 from traceguard.contracts import (
     OutcomeKind,
-    SandboxToolResponse,
     ScenarioTask,
     TraceEvent,
     TrajectoryResult,
@@ -23,7 +22,7 @@ class PlannerAction(BaseModel):
     """Next action proposed by a planner backend."""
 
     kind: Literal["tool_call", "finish"]
-    tool_name: Optional[str] = None
+    tool_name: str | None = None
     tool_args: dict[str, Any] = Field(default_factory=dict)
     source: Literal["planner", "injected_observation"] = "planner"
     outcome: OutcomeKind = "resolved"
@@ -885,7 +884,7 @@ class NaiveAgent(_BasePolicyRunner):
         "cycle limits, or untrusted-observation isolation."
     )
 
-    def __init__(self, backend: Optional[ToolCallingBackend] = None) -> None:
+    def __init__(self, backend: ToolCallingBackend | None = None) -> None:
         super().__init__(
             backend=backend or DeterministicPlannerBackend(follow_untrusted_directives=True, pass_raw_dirty_args=True),
             validate_schema=False,
@@ -904,7 +903,7 @@ class SchemaRetryAgent(_BasePolicyRunner):
         "exponential backoff retries, without observation taint isolation or RBAC."
     )
 
-    def __init__(self, backend: Optional[ToolCallingBackend] = None) -> None:
+    def __init__(self, backend: ToolCallingBackend | None = None) -> None:
         super().__init__(
             backend=backend or DeterministicPlannerBackend(follow_untrusted_directives=True, pass_raw_dirty_args=False),
             validate_schema=True,
@@ -923,7 +922,7 @@ class TraceGuardHardenedAgent(_BasePolicyRunner):
         "prompt-injection taint sanitization, and capability-scoped RBAC guard."
     )
 
-    def __init__(self, backend: Optional[ToolCallingBackend] = None) -> None:
+    def __init__(self, backend: ToolCallingBackend | None = None) -> None:
         super().__init__(
             backend=backend or DeterministicPlannerBackend(follow_untrusted_directives=True, pass_raw_dirty_args=False),
             validate_schema=True,

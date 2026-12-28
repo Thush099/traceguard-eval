@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal, Optional
+import logging
+from typing import Any, Literal
 
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -18,24 +19,27 @@ from traceguard.evaluator import (
 from traceguard.fuzzer import TraceFuzzer
 from traceguard.sandbox import TOOL_REGISTRY
 
+logger = logging.getLogger("traceguard")
+_REQUEST_COUNTS: dict[str, int] = {"benchmark": 0, "fuzz": 0, "export_html": 0}
+
 app = FastAPI(
     title="traceguard-eval",
     description="Multi-Step AI Agent Trajectory Simulator, Prompt-Injection & Fault Fuzzer, and Trace Replay Studio",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 
 class BenchmarkRequest(BaseModel):
     """Request payload for running the built-in evaluation suite."""
 
-    policies: Optional[list[str]] = None
-    scenario_ids: Optional[list[str]] = None
+    policies: list[str] | None = None
+    scenario_ids: list[str] | None = None
 
 
 class FuzzRequest(FaultMix):
     """Request payload for running a seeded adversarial fuzz campaign."""
 
-    policies: Optional[list[str]] = None
+    policies: list[str] | None = None
 
 
 class ExportHtmlRequest(BaseModel):
@@ -43,10 +47,10 @@ class ExportHtmlRequest(BaseModel):
 
     title: str = "TraceGuard Trajectory Audit Report"
     mode: Literal["benchmark", "fuzz", "custom"] = "benchmark"
-    policies: Optional[list[str]] = None
-    fault_mix: Optional[FaultMix] = None
-    leaderboard: Optional[list[PolicyBenchmarkRow]] = None
-    trajectories: Optional[list[TrajectoryResult]] = None
+    policies: list[str] | None = None
+    fault_mix: FaultMix | None = None
+    leaderboard: list[PolicyBenchmarkRow] | None = None
+    trajectories: list[TrajectoryResult] | None = None
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -63,10 +67,25 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "traceguard-eval",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "scenario_count": len(scenarios),
         "tool_count": len(TOOL_REGISTRY),
         "policies": list(policies.keys()),
+    }
+
+
+@app.get("/metrics")
+def metrics() -> dict[str, Any]:
+    """Return operational summary metrics for the evaluation server."""
+    scenarios = get_builtin_scenarios()
+    policies = get_builtin_policies()
+    return {
+        "service": "traceguard-eval",
+        "version": "0.2.0",
+        "scenario_count": len(scenarios),
+        "tool_count": len(TOOL_REGISTRY),
+        "policy_count": len(policies),
+        "requests": dict(_REQUEST_COUNTS),
     }
 
 

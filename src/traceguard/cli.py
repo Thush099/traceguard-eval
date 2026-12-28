@@ -6,8 +6,9 @@ import argparse
 import json
 import math
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Optional, Sequence
+from typing import Any
 
 import uvicorn
 
@@ -61,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint."""
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -173,7 +174,7 @@ def format_scenario_matrix(trajectories: list[TrajectoryResult]) -> str:
     return f"\nPer-Scenario Outcomes:\n{matrix}" if matrix else ""
 
 
-def validate_min_composite(min_composite: Optional[float]) -> None:
+def validate_min_composite(min_composite: float | None) -> None:
     """Raise ``ValueError`` unless the threshold is None or a finite value in [0, 100]."""
     if min_composite is None:
         return
@@ -185,7 +186,7 @@ def validate_min_composite(min_composite: Optional[float]) -> None:
 
 
 def exit_code_for(
-    rows: Sequence[PolicyBenchmarkRow], min_composite: Optional[float]
+    rows: Sequence[PolicyBenchmarkRow], min_composite: float | None
 ) -> int:
     """Map benchmark rows to a process exit code under a score gate.
 
