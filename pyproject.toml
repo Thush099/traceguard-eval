@@ -4,20 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "traceguard-eval"
-version = "0.2.0"
+version = "0.3.0"
 description = "Multi-step AI agent trajectory simulator, prompt-injection & fault fuzzer, and interactive trace replay studio."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Thushanth Mahendran", email = "thushanth.20241544@iit.ac.lk" }]
 requires-python = ">=3.11"
-dependencies = [
-    "fastapi>=0.115.12",
-    "uvicorn>=0.34.0",
-    "pydantic>=2.7.0",
-    "httpx>=0.28.1",
-    "numpy>=1.26.0",
-    "pyyaml>=6.0",
-]
+dependencies = ["fastapi>=0.115.12,<1.0.0", "uvicorn>=0.34.0,<1.0.0", "pydantic>=2.7.0,<3.0.0", "httpx>=0.28.1,<1.0.0", "numpy>=1.26.0,<3.0.0", "pyyaml>=6.0,<7.0", "structlog>=24.1.0,<26.0.0"]
 
 [project.optional-dependencies]
 dev = [
@@ -25,6 +18,7 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.8.0",
     "mypy>=1.13.0",
+    "bandit>=1.7.10",
     "types-PyYAML>=6.0",
 ]
 
@@ -33,6 +27,9 @@ traceguard-eval = "traceguard.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+traceguard = ["static/*.html", "py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
@@ -56,5 +53,5 @@ check_untyped_defs = true
 source = ["traceguard"]
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 90
 show_missing = true

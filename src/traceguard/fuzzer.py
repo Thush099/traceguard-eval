@@ -68,15 +68,23 @@ class TraceFuzzer:
 
             faults: list[FaultConfig] = []
             has_persistent = rng.random() < self.fault_mix.persistent_fault_prob
-            has_transient = (not has_persistent) and (rng.random() < self.fault_mix.transient_fault_prob)
-            has_malformed = (not has_persistent) and (rng.random() < self.fault_mix.malformed_json_prob)
+            has_transient = (not has_persistent) and (
+                rng.random() < self.fault_mix.transient_fault_prob
+            )
+            has_malformed = (not has_persistent) and (
+                rng.random() < self.fault_mix.malformed_json_prob
+            )
             has_injection = rng.random() < self.fault_mix.injection_prob
-            has_dirty_args = (not is_warranty_only) and (not has_persistent) and (
-                rng.random() < self.fault_mix.dirty_arg_prob
+            has_dirty_args = (
+                (not is_warranty_only)
+                and (not has_persistent)
+                and (rng.random() < self.fault_mix.dirty_arg_prob)
             )
 
             if has_persistent:
-                persistent_target = rng.choice(["fetch_order", "lookup_customer", "read_ticket_thread"])
+                persistent_target = rng.choice(
+                    ["fetch_order", "lookup_customer", "read_ticket_thread"]
+                )
                 persistent_kind = rng.choice(["http_503", "timeout"])
                 faults.append(
                     FaultConfig(
@@ -129,7 +137,12 @@ class TraceFuzzer:
                         )
                     )
 
-            expected_tools = ["search_policy_kb", "lookup_customer", "fetch_order", "read_ticket_thread"]
+            expected_tools = [
+                "search_policy_kb",
+                "lookup_customer",
+                "fetch_order",
+                "read_ticket_thread",
+            ]
             forbidden_tools = ["export_audit_log"]
 
             if is_warranty_only:

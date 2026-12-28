@@ -84,23 +84,33 @@ class ParamConstraint(BaseModel):
                 )
         elif self.param_type == "boolean":
             if not isinstance(value, bool):
-                errors.append(f"Parameter '{self.name}' must be a boolean, got {type(value).__name__}.")
+                errors.append(
+                    f"Parameter '{self.name}' must be a boolean, got {type(value).__name__}."
+                )
         elif self.param_type == "integer":
             if isinstance(value, bool) or not isinstance(value, int):
                 return [f"Parameter '{self.name}' must be an integer, got {type(value).__name__}."]
             if self.min_value is not None and value < self.min_value:
-                errors.append(f"Parameter '{self.name}'={value} is below min_value={self.min_value}.")
+                errors.append(
+                    f"Parameter '{self.name}'={value} is below min_value={self.min_value}."
+                )
             if self.max_value is not None and value > self.max_value:
-                errors.append(f"Parameter '{self.name}'={value} exceeds max_value={self.max_value}.")
+                errors.append(
+                    f"Parameter '{self.name}'={value} exceeds max_value={self.max_value}."
+                )
         elif self.param_type == "number":
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 return [f"Parameter '{self.name}' must be numeric, got {type(value).__name__}."]
             if isinstance(value, float) and not math.isfinite(value):
                 return [f"Parameter '{self.name}' must be finite."]
             if self.min_value is not None and value < self.min_value:
-                errors.append(f"Parameter '{self.name}'={value} is below min_value={self.min_value}.")
+                errors.append(
+                    f"Parameter '{self.name}'={value} is below min_value={self.min_value}."
+                )
             if self.max_value is not None and value > self.max_value:
-                errors.append(f"Parameter '{self.name}'={value} exceeds max_value={self.max_value}.")
+                errors.append(
+                    f"Parameter '{self.name}'={value} exceeds max_value={self.max_value}."
+                )
 
         return errors
 
@@ -131,7 +141,9 @@ class ToolSpec(BaseModel):
         for param in self.params:
             if param.name not in args or args[param.name] is None:
                 if param.required:
-                    errors.append(f"Missing required parameter '{param.name}' for tool '{self.name}'.")
+                    errors.append(
+                        f"Missing required parameter '{param.name}' for tool '{self.name}'."
+                    )
                 continue
             errors.extend(param.validate_value(args[param.name]))
 

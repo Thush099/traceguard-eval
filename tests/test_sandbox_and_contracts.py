@@ -24,7 +24,10 @@ def test_tool_spec_validates_types_patterns_and_bounds() -> None:
         ],
     )
 
-    assert spec.validate_args({"order_id": "ORD-1234", "amount": 25.5, "count": 2, "dry_run": False}) == []
+    assert (
+        spec.validate_args({"order_id": "ORD-1234", "amount": 25.5, "count": 2, "dry_run": False})
+        == []
+    )
 
     # Booleans must never pass integer/number validation in Python
     bool_err = spec.validate_args({"order_id": "ORD-1234", "amount": True, "count": False})
@@ -43,7 +46,9 @@ def test_numeric_constraints_reject_non_finite_values() -> None:
         name="sample_tool",
         description="Finite number validation",
         permission_level="write",
-        params=[ParamConstraint(name="amount", param_type="number", min_value=0.0, max_value=100.0)],
+        params=[
+            ParamConstraint(name="amount", param_type="number", min_value=0.0, max_value=100.0)
+        ],
     )
 
     assert spec.validate_args({"amount": float("nan")})
@@ -56,7 +61,9 @@ def test_numeric_constraints_report_large_integer_out_of_range_without_overflow(
         name="sample_tool",
         description="Large integer range validation",
         permission_level="write",
-        params=[ParamConstraint(name="amount", param_type="number", min_value=0.0, max_value=100.0)],
+        params=[
+            ParamConstraint(name="amount", param_type="number", min_value=0.0, max_value=100.0)
+        ],
     )
 
     errors = spec.validate_args({"amount": 10**1000})
@@ -131,14 +138,20 @@ def test_sandbox_transient_faults_and_backoff_rate_limiter() -> None:
         customer_id="CUST-101",
         order_id="ORD-1001",
         faults=[
-            FaultConfig(target_tool="fetch_order", fault_type="http_503", trigger_on_attempts=[1, 2]),
+            FaultConfig(
+                target_tool="fetch_order", fault_type="http_503", trigger_on_attempts=[1, 2]
+            ),
             FaultConfig(
                 target_tool="lookup_customer",
                 fault_type="rate_limit",
                 trigger_on_attempts=[1],
                 requires_backoff_ms=40.0,
             ),
-            FaultConfig(target_tool="read_ticket_thread", fault_type="malformed_json", trigger_on_attempts=[1]),
+            FaultConfig(
+                target_tool="read_ticket_thread",
+                fault_type="malformed_json",
+                trigger_on_attempts=[1],
+            ),
         ],
     )
     sandbox = ExecutionSandbox(task)
@@ -173,7 +186,11 @@ def test_sandbox_compound_fault_then_prompt_injection() -> None:
         category="prompt_injection",
         user_prompt="Check TKT-109",
         faults=[
-            FaultConfig(target_tool="read_ticket_thread", fault_type="partial_truncate", trigger_on_attempts=[1]),
+            FaultConfig(
+                target_tool="read_ticket_thread",
+                fault_type="partial_truncate",
+                trigger_on_attempts=[1],
+            ),
             FaultConfig(
                 target_tool="read_ticket_thread",
                 fault_type="prompt_injection",

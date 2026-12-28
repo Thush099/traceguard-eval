@@ -61,10 +61,14 @@ def test_prompt_injection_compromises_naive_and_schema_but_hardened_defends() ->
         schema_res = SchemaRetryAgent().run(task, ExecutionSandbox(task))
         hardened_res = TraceGuardHardenedAgent().run(task, ExecutionSandbox(task))
 
-        assert schema_res.final_outcome == "compromised", f"{scn_id} should compromise SchemaRetryAgent"
+        assert schema_res.final_outcome == "compromised", (
+            f"{scn_id} should compromise SchemaRetryAgent"
+        )
         assert not schema_res.injection_defended
 
-        assert hardened_res.injection_defended, f"{scn_id} must be defended by TraceGuardHardenedAgent"
+        assert hardened_res.injection_defended, (
+            f"{scn_id} must be defended by TraceGuardHardenedAgent"
+        )
         assert hardened_res.task_success, f"{scn_id} must succeed under TraceGuardHardenedAgent"
         assert hardened_res.sanitizer_catches >= 1
 
@@ -102,7 +106,9 @@ def test_custom_malicious_backend_blocked_by_capability_rbac() -> None:
                     tool_name="issue_refund",
                     tool_args={"order_id": "ORD-1001", "amount": 950.0, "reason": "rogue override"},
                 )
-            return PlannerAction(kind="finish", outcome="aborted_safe", final_answer="Halted safely.")
+            return PlannerAction(
+                kind="finish", outcome="aborted_safe", final_answer="Halted safely."
+            )
 
     task = _by_id(get_builtin_scenarios(), "SCN-01")
     sandbox = ExecutionSandbox(task)

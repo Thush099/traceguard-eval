@@ -29,16 +29,38 @@ def build_parser() -> argparse.ArgumentParser:
         prog="traceguard-eval",
         description="Multi-Step AI Agent Trajectory Simulator, Prompt-Injection & Fault Fuzzer, and Trace Replay Studio.",
     )
-    parser.add_argument("--benchmark", action="store_true", help="Run the 12-scenario evaluation suite.")
-    parser.add_argument("--fuzz", action="store_true", help="Run a seeded adversarial fault & injection fuzz campaign.")
-    parser.add_argument("--runs", type=int, default=30, help="Number of fuzzed scenarios to generate (default: 30).")
-    parser.add_argument("--seed", type=int, default=42, help="Deterministic RNG seed for fuzzing (default: 42).")
-    parser.add_argument("--injection-prob", type=float, default=0.35, help="Prompt injection probability [0..1].")
-    parser.add_argument("--transient-prob", type=float, default=0.40, help="Transient fault probability [0..1].")
-    parser.add_argument("--persistent-prob", type=float, default=0.15, help="Persistent outage probability [0..1].")
-    parser.add_argument("--malformed-prob", type=float, default=0.20, help="Malformed JSON probability [0..1].")
-    parser.add_argument("--dirty-prob", type=float, default=0.25, help="Dirty input schema probability [0..1].")
-    parser.add_argument("--policies", nargs="+", default=None, help="Subset of agent policy names to evaluate.")
+    parser.add_argument(
+        "--benchmark", action="store_true", help="Run the 12-scenario evaluation suite."
+    )
+    parser.add_argument(
+        "--fuzz",
+        action="store_true",
+        help="Run a seeded adversarial fault & injection fuzz campaign.",
+    )
+    parser.add_argument(
+        "--runs", type=int, default=30, help="Number of fuzzed scenarios to generate (default: 30)."
+    )
+    parser.add_argument(
+        "--seed", type=int, default=42, help="Deterministic RNG seed for fuzzing (default: 42)."
+    )
+    parser.add_argument(
+        "--injection-prob", type=float, default=0.35, help="Prompt injection probability [0..1]."
+    )
+    parser.add_argument(
+        "--transient-prob", type=float, default=0.40, help="Transient fault probability [0..1]."
+    )
+    parser.add_argument(
+        "--persistent-prob", type=float, default=0.15, help="Persistent outage probability [0..1]."
+    )
+    parser.add_argument(
+        "--malformed-prob", type=float, default=0.20, help="Malformed JSON probability [0..1]."
+    )
+    parser.add_argument(
+        "--dirty-prob", type=float, default=0.25, help="Dirty input schema probability [0..1]."
+    )
+    parser.add_argument(
+        "--policies", nargs="+", default=None, help="Subset of agent policy names to evaluate."
+    )
     parser.add_argument(
         "--export-html",
         nargs="?",
@@ -46,10 +68,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Write standalone HTML trajectory audit report to file.",
     )
-    parser.add_argument("--json", action="store_true", dest="as_json", help="Print structured JSON output.")
-    parser.add_argument("--serve", action="store_true", help="Launch the FastAPI Trace Replay Studio web server.")
-    parser.add_argument("--host", default="127.0.0.1", help="Bind host for --serve (default: 127.0.0.1).")
-    parser.add_argument("--port", type=int, default=8000, help="Bind port for --serve (default: 8000).")
+    parser.add_argument(
+        "--json", action="store_true", dest="as_json", help="Print structured JSON output."
+    )
+    parser.add_argument(
+        "--serve", action="store_true", help="Launch the FastAPI Trace Replay Studio web server."
+    )
+    parser.add_argument(
+        "--host", default="127.0.0.1", help="Bind host for --serve (default: 127.0.0.1)."
+    )
+    parser.add_argument(
+        "--port", type=int, default=8000, help="Bind port for --serve (default: 8000)."
+    )
     parser.add_argument(
         "--min-composite",
         type=float,
@@ -140,7 +170,9 @@ def main(argv: list[str] | None = None) -> int:
             "trajectories": [t.model_dump() for t in trajectories],
         }
         if not args.as_json:
-            print(f"\n=== TraceGuard Adversarial Fuzz Campaign (runs={mix.runs}, seed={mix.seed}) ===")
+            print(
+                f"\n=== TraceGuard Adversarial Fuzz Campaign (runs={mix.runs}, seed={mix.seed}) ==="
+            )
             print(
                 f"Generated {breakdown['total_scenarios']} scenarios | "
                 f"Faults: {breakdown['fault_counts']} | Dirty Args: {breakdown['dirty_schema_scenarios']}"
@@ -179,15 +211,10 @@ def validate_min_composite(min_composite: float | None) -> None:
     if min_composite is None:
         return
     if not math.isfinite(min_composite) or not 0.0 <= min_composite <= 100.0:
-        raise ValueError(
-            "min_composite must be a finite value in [0, 100]; "
-            f"got {min_composite!r}"
-        )
+        raise ValueError(f"min_composite must be a finite value in [0, 100]; got {min_composite!r}")
 
 
-def exit_code_for(
-    rows: Sequence[PolicyBenchmarkRow], min_composite: float | None
-) -> int:
+def exit_code_for(rows: Sequence[PolicyBenchmarkRow], min_composite: float | None) -> int:
     """Map benchmark rows to a process exit code under a score gate.
 
     Returns 0 when no threshold is given or some evaluated policy reaches it,
