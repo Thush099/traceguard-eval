@@ -33,7 +33,7 @@ from traceguard.evaluator import (
 from traceguard.fuzzer import TraceFuzzer
 from traceguard.sandbox import TOOL_REGISTRY, ExecutionSandbox
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AgentPolicy",

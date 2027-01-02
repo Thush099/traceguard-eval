@@ -10,6 +10,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from traceguard import __version__
 from traceguard.server import app
 
 client = TestClient(app)
@@ -32,7 +33,7 @@ def test_studio_home_and_health_endpoints() -> None:
     assert metrics_resp.status_code == 200
     metrics_body = metrics_resp.json()
     assert metrics_body["service"] == "traceguard-eval"
-    assert metrics_body["version"] == "0.2.0"
+    assert metrics_body["version"] == body["version"] == __version__
     assert metrics_body["scenario_count"] == 12
     assert metrics_body["policy_count"] == 3
 
@@ -213,3 +214,17 @@ def test_cli_rejects_invalid_fuzz_configuration(capsys: object) -> None:
     assert main(["--fuzz", "--runs", "0"]) == 2
     captured = capsys.readouterr()  # type: ignore[attr-defined]
     assert "invalid fuzz configuration" in captured.err
+
+
+def test_metrics_count_served_requests() -> None:
+    before = client.get("/metrics").json()["requests"]
+    assert client.post("/api/benchmark", json={"scenario_ids": ["SCN-01"]}).status_code == 200
+    assert client.post("/api/fuzz", json={"runs": 1}).status_code == 200
+    assert client.post("/api/export-html", json={}).status_code == 200
+    after = client.get("/metrics").json()["requests"]
+    assert after == {name: count + 1 for name, count in before.items()}
+
+
+def test_package_version_matches_project_metadata() -> None:
+    pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    assert f'version = "{__version__}"' in pyproject

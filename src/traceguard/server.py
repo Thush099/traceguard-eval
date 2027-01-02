@@ -12,6 +12,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
+from traceguard import __version__
 from traceguard.agents import get_builtin_policies
 from traceguard.contracts import FaultMix, PolicyBenchmarkRow, TrajectoryResult
 from traceguard.evaluator import (
@@ -51,7 +52,7 @@ _REQUEST_COUNTS: dict[str, int] = {"benchmark": 0, "fuzz": 0, "export_html": 0}
 app = FastAPI(
     title="traceguard-eval",
     description="Multi-Step AI Agent Trajectory Simulator, Prompt-Injection & Fault Fuzzer, and Trace Replay Studio",
-    version="0.3.0",
+    version=__version__,
 )
 
 
@@ -93,7 +94,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "traceguard-eval",
-        "version": "0.2.0",
+        "version": __version__,
         "scenario_count": len(scenarios),
         "tool_count": len(TOOL_REGISTRY),
         "policies": list(policies.keys()),
@@ -107,7 +108,7 @@ def metrics() -> dict[str, Any]:
     policies = get_builtin_policies()
     return {
         "service": "traceguard-eval",
-        "version": "0.2.0",
+        "version": __version__,
         "scenario_count": len(scenarios),
         "tool_count": len(TOOL_REGISTRY),
         "policy_count": len(policies),
@@ -133,6 +134,7 @@ def run_benchmark(
     payload: BenchmarkRequest = Body(default_factory=BenchmarkRequest),
 ) -> dict[str, Any]:
     """Execute the multi-scenario benchmark across selected agent policies."""
+    _REQUEST_COUNTS["benchmark"] += 1
     scenarios = get_builtin_scenarios()
     if payload.scenario_ids:
         wanted = set(payload.scenario_ids)
@@ -156,6 +158,7 @@ def run_benchmark(
 @app.post("/api/fuzz")
 def run_fuzz(payload: FuzzRequest = Body(default_factory=FuzzRequest)) -> dict[str, Any]:
     """Run a seeded adversarial fault & prompt-injection fuzz campaign."""
+    _REQUEST_COUNTS["fuzz"] += 1
     fault_mix = FaultMix(
         runs=payload.runs,
         seed=payload.seed,
@@ -188,6 +191,7 @@ def export_html_report(
     payload: ExportHtmlRequest = Body(default_factory=ExportHtmlRequest),
 ) -> HTMLResponse:
     """Render a standalone self-contained HTML trajectory audit report."""
+    _REQUEST_COUNTS["export_html"] += 1
     meta: dict[str, Any] = {"mode": payload.mode}
 
     if payload.leaderboard is not None and payload.trajectories is not None:
