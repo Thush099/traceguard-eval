@@ -1,4 +1,4 @@
-VENV_PY := $(shell [ -x ../.venv/bin/python ] && echo ../.venv/bin/python || echo python3)
+VENV_PY ?= python3
 PYTHONPATH := src
 
 .PHONY: test benchmark fuzz export serve docker-build docker-run clean

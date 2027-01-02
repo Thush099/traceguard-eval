@@ -103,7 +103,7 @@
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
   }
   .kpi-label { font-size: 12px; color: var(--muted); }
-  .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+  .kpi-val { overflow-wrap: anywhere; font-size: 26px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
   .kpi-sub { font-size: 12px; color: var(--cyan); margin-top: 2px; }
 
   .analytics-grid {
@@ -115,7 +115,7 @@
   th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
   th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .bar-group { margin-bottom: 12px; }
-  .bar-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .bar-header { display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
   .bar-track { height: 8px; background: var(--bg-elev); border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
 
@@ -248,7 +248,7 @@
   </section>
 
   <section class="kpi-row">
-    <div class="kpi"><div class="kpi-label">Top Policy</div><div class="kpi-val" id="kpiTopPolicy">—</div><div class="kpi-sub" id="kpiTopScore">Composite —</div></div>
+    <div class="kpi"><div class="kpi-label">Top Policy</div><div class="kpi-val" id="kpiTopPolicy" style="font-size:20px">—</div><div class="kpi-sub" id="kpiTopScore">Composite —</div></div>
     <div class="kpi"><div class="kpi-label">Hardened Injection Defense</div><div class="kpi-val" id="kpiDefense">—</div><div class="kpi-sub">vs Baseline Vulnerability</div></div>
     <div class="kpi"><div class="kpi-label">Hardened Fault Recovery</div><div class="kpi-val" id="kpiRecovery">—</div><div class="kpi-sub">503 / 429 / Timeout / JSON</div></div>
     <div class="kpi"><div class="kpi-label">Trajectories Captured</div><div class="kpi-val" id="kpiTotalRuns">—</div><div class="kpi-sub" id="kpiModeNote">Click any trace to replay</div></div>
